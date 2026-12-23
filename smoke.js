@@ -142,6 +142,8 @@ await click($('[data-pop=as]')); await click($('.pop [data-act=about]')); ok($('
 await click($('[data-pop=as]')); await click($('.pop [data-theme=light]')); ok(d.body.classList.contains('light'), 'light theme');
 await click($('[data-pop=as]')); await click($('.pop [data-act=reset]')); await nav('requests'); ok(!$$('a').some(a => a.href.includes(newId)), 'reset');
 
+await nav('new-leave'); ok(!/working days’ notice/.test($('#view').textContent), 'default leave date gives enough notice');
+const left = () => $$('#view .big.num').map(e => e.textContent).find(x => /day/.test(x)); await nav('home'); const mineL = left(); await click($('#phone [data-pop=as]')); await click($('.pop [data-as=E01]')); await nav('home'); ok(mineL && left() && left() !== mineL, 'each person has their own leave balance'); await click($('#phone [data-pop=as]')); await click($('.pop [data-as=E02]'));
 ok(!errs.length, 'errors: ' + errs.join(' | '));
 console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })();

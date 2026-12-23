@@ -84,8 +84,10 @@ const MAP = (() => { const q = rng(7), line = (n, f) => Array.from({ length: n }
   <path class="rm" d="M-5 250q120 60 200 60t210 130M150-5q-30 200 30 330t90 200 0 280M-5 640q150-90 280-120t130-60"/><path class="rl" d="M-5 250q120 60 200 60t210 130M150-5q-30 200 30 330t90 200 0 280M-5 640q150-90 280-120t130-60"/>`; })();
 const mapStrip = (k, label) => { const [x, y] = SITES[k]; return `<div class="strip" role="img" aria-label="Map: ${esc(label)}"><svg class="map" viewBox="${x - 90} ${y - 30} 180 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${MAP}<circle class="zone" cx="${x}" cy="${y}" r="22"/></svg><span class="pin">${ic('where', 26)}</span><b>${esc(label)}</b></div>`; };
 const yrs = s => { const a = pd(s), b = pd(TODAY_S); let m = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() - (b.getDate() < a.getDate() ? 1 : 0); return `${Math.floor(m / 12)} yr ${m % 12} mo`; };
+// first day off that still gives the 3 working days' notice annual leave needs
+const noticeDay = () => { let d = addDays(TODAY_S, 1), n = 0; while (!isWorkday(d) || ++n < 3) d = addDays(d, 1); return d; };
 const workdaysBetween = (a, b) => { const out = []; for (let d = a; d <= b; d = addDays(d, 1)) if (isWorkday(d)) out.push(d); return out; };
-const bal = () => { const b = BALANCE.annual, pend = S.reqs.filter(r => r.by === ME && r.kind === 'leave' && r.type === 'annual' && r.status === 'pending').reduce((a, r) => a + r.days, 0), used = b.used + S.reqs.filter(r => r.by === ME && r.kind === 'leave' && r.type === 'annual' && r.status === 'approved' && r.at > '2026-12-01').reduce((a, r) => a + r.days, 0);
+const bal = () => { const b = BALANCE.annual, pend = S.reqs.filter(r => r.by === S.as && r.kind === 'leave' && r.type === 'annual' && r.status === 'pending').reduce((a, r) => a + r.days, 0), used = (b.of[S.as] ?? b.used) + S.reqs.filter(r => r.by === S.as && r.kind === 'leave' && r.type === 'annual' && r.status === 'approved' && r.at > '2026-12-01').reduce((a, r) => a + r.days, 0);
   return { total: b.entitled + b.carried, used, pend, left: b.entitled + b.carried - used - pend }; };
 const unread = () => inbox().filter(n => !S.read.includes(n.id)).length;
 const inbox = () => { const out = [];
@@ -194,7 +196,7 @@ const reqPage = id => { const r = R_(id); if (!r) return page('Not found', '<p>T
   <div class="row wrap">${approver ? `<button class="btn" data-dec="${r.id}:approved">Approve</button><button class="btn dg" data-dec="${r.id}:rejected">Reject</button>` : ''}${own && r.status === 'pending' ? `<button class="btn q" data-cancel="${r.id}">Cancel request</button>` : ''}</div>`, { backTo: own ? 'requests' : 'inbox' }); };
 
 const FORMS = {
-  leave: () => { const f = form.leave ||= { type: 'annual', from: addDays(TODAY_S, 6), to: addDays(TODAY_S, 6), part: 'full', delegate: '', reason: '', letter: '' }, t = LT(f.type), b = bal();
+  leave: () => { const f = form.leave ||= { type: 'annual', from: noticeDay(), to: noticeDay(), part: 'full', delegate: '', reason: '', letter: '' }, t = LT(f.type), b = bal();
     const wd = f.to >= f.from ? workdaysBetween(f.from, f.to) : [], n = wd.length === 1 && f.part !== 'full' ? .5 : wd.length, left = f.type === 'annual' ? b.left - n : null;
     const errs = [f.to < f.from && 'The end date is before the start date.', !wd.length && f.to >= f.from && 'Those dates have no working days.', f.type === 'annual' && left < 0 && `Only ${days(b.left)} of annual leave left. Shorten the dates or use unpaid leave.`, t.days && f.type !== 'annual' && n > t.days && `${t.n} is at most ${days(t.days)}.`, f.type === 'annual' && wd.length && workdaysBetween(addDays(TODAY_S, 1), wd[0]).length < 3 && 'Annual leave needs 3 working days’ notice; your supervisor may still approve it.', f.type === 'sick' && n >= 2 && !f.letter && 'Attach a doctor’s letter for 2 days or more.'].filter(Boolean);
     const block = errs.filter(x => !/notice/.test(x)), hols = f.to >= f.from ? Object.entries(HOLIDAYS).filter(([d]) => d >= f.from && d <= f.to) : [];

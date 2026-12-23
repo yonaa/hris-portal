@@ -85,7 +85,7 @@ const LEAVE_TYPES = [
   { id: 'unpaid', n: 'Unpaid leave', days: null, half: true, note: 'Deducted from salary. Needs P&C approval too.' },
 ];
 const LT = id => LEAVE_TYPES.find(t => t.id === id);
-const BALANCE = { annual: { entitled: 12, carried: 2, used: 9.5 }, marriage: { entitled: 3, carried: 0, used: 0 }, bereave: { entitled: 2, carried: 0, used: 0 } };
+const BALANCE = { annual: { entitled: 12, carried: 2, used: 9.5, of: { [BOSS]: 6 } }, marriage: { entitled: 3, carried: 0, used: 0 }, bereave: { entitled: 2, carried: 0, used: 0 } };
 
 /* Requests (seed). kind: leave | expense | overtime | advance | claim. status: pending | approved | rejected | cancelled */
 const REQ = [
