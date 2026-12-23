@@ -2,8 +2,8 @@
 
 Clickable demo (POC) of a mobile-first HR self-service app (HRIS) for PT Kalandra Pangan Distribusi, a fictional food-service distributor. Rebuilt from an HRIS phone design and restyled in the Time Blocking design style (dark and light, teal outline buttons, Libre Franklin). Demo data only: company, people, ID numbers, places and amounts are invented. The demo clock is Tue 22 Dec 2026, 08:41.
 
-- Single self-contained page: `index.html` (vanilla JS, no backend, state in localStorage)
-- Source: `src/` (head, TB base CSS, HRIS CSS, embedded font, seeded data library, app); `./build.sh` concatenates it into `index.html`
+- Single self-contained page: `demo/index.html` (vanilla JS, no backend, state in localStorage)
+- Source: `src/` (head, TB base CSS, HRIS CSS, embedded font, seeded data library, app); `./build.sh` concatenates it into `demo/index.html`
 - Test: `node smoke.js` (jsdom integration smoke test; set `JSDOM_PATH` if jsdom lives elsewhere)
 
 ## What it does
@@ -22,9 +22,10 @@ Clickable demo (POC) of a mobile-first HR self-service app (HRIS) for PT Kalandr
 
 56 employees in 8 departments across 3 fictional offices, 45 days of attendance, public holidays and collective leave, leave policy and balances, 10 requests, expense limits, medical plan, 6 payslips, projects, news, events and benefits. Seeded, so every load is the same.
 
-- Live demo: https://yonaa.github.io/hris-portal/
+- Introduction: https://yonaa.github.io/hris-portal/
+- Demo: https://yonaa.github.io/hris-portal/demo/
 
-claude.ai artifact: https://claude.ai/artifact/WY4spY8qZurfm1BmVnSqnY (slug ef2f7780-638f-433d-a328-7ccc82d62c49). Republish index.html there after every push.
+claude.ai artifact: https://claude.ai/artifact/WY4spY8qZurfm1BmVnSqnY (slug ef2f7780-638f-433d-a328-7ccc82d62c49). Republish demo/index.html there after every push.
 
 ## Spacing
 
