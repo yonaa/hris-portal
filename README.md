@@ -8,13 +8,14 @@ Clickable demo (POC) of a mobile-first HR self-service app (HRIS) for PT Kalandr
 
 ## What it does
 
-- Bottom tab bar on phones (Home, People, Requests, Inbox, Account), top navigation from 900 px
+- A phone app at every width: on wide screens it is one framed phone column in the middle, with the demo controls (user, theme, spacing, about) beside it. On phones the same controls open from the picture on Home and the sliders icon on Account
+- Bottom tab bar (Home, People, Request, Inbox, Account); forms and the map use the full height with a back arrow and one main button at the bottom
 - Clock in with working type (office, home, field), office, location zone, own and family health check and a photo; late minutes shown; clock out; undo
 - Attendance: month calendar with on time, late, WFH, leave and holidays (icon, word and colour), office versus home days per week, recent days
 - Leave with live balance: holidays and weekends not counted, half days, notice rule, overdraw blocked, cover person, doctor's letter for sick leave of 2+ days
 - Expenses with per-category limits and receipts, overtime with hour caps, medical claims against a yearly limit, salary advance capped at 30% of net pay
 - Supervisor view: approve, or reject with a required reason; the employee sees the decision in the inbox
-- People directory with team, office and status filters; who is where today per office; every name opens the person
+- People directory in two columns with search and a team, office and status filter; who is where today on an own drawn map with sites and counts; every name opens the person
 - Account with masked ID numbers (show on request), leave balances, payslips, benefits
 - Events with agenda, RSVP and points; news; weekly project timesheet with holidays locked
 

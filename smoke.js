@@ -32,6 +32,9 @@ ok(/Good morning, Bima/.test(txt()), 'greeting');
 ok($$('#tabbar a').length === 5 && $('#tabbar a.on')?.textContent.includes('Home'), 'tab bar');
 ok($$('.tiles a').length === 8, '8 tiles');
 ok(/left of 14/.test(txt()), 'leave balance');
+ok($('#phone #view') && $('#phone #tabbar') && $('#phone #dlg') && $('#phone #toast') && !$('.topnav') && !$('#phone #top'), 'everything lives in the phone column, demo controls outside, no top menu');
+ok(w.getComputedStyle($('#phone')).maxWidth === '430px' && w.getComputedStyle($('#phone')).overflow === 'hidden', 'phone column width');
+ok($('.hi h1') && $('.hi [data-pop=as]') && $$('.clk > a, .clk > button').length === 2, 'greeting, picture, clock in | clock out');
 ok(!/Lorem|First Last|XXX|companyemail|\bUSD\b/.test(d.body.textContent), 'no placeholders');
 
 // every route renders
@@ -64,7 +67,11 @@ ok(/notice/.test(txt()), 'notice warning');
 await set(f().elements.to, '2027-01-29'); ok(/Only .* of annual leave left/.test(txt()), 'overdraw blocked');
 await submit(f()); ok(/^#new-leave/.test(w.location.hash), 'not sent when overdrawn');
 await set(f().elements.from, '2027-01-11'); await set(f().elements.to, '2027-01-11');
-await click($('[data-f="part:morning"]')); ok(/½ day/.test(txt()), 'half day');
+await set(f().elements.pt, 'AM'); ok(/½ day/.test(txt()), 'half day');
+await set(f().elements.pt, 'PM'); await set(f().elements.pf, 'PM'); ok(/½ day/.test(txt()) && f().elements.pt.value === 'PM', 'half day, afternoon');
+await click($('[data-cal=from]')); ok($$('.dy').length === 21, 'date row opens the working-day calendar: ' + $$('.dy').length);
+await click($('[data-pick="from:2027-01-12"]')); ok(f().elements.from.value === '2027-01-12' && f().elements.to.value === '2027-01-12' && !$('.dy'), 'picking a day fills both dates');
+await click($('[data-act=hist]')); ok(/Leave history/.test(txt()) && $('a[href="#r-RQ-2611"]'), 'leave history opens');
 await set(f().elements.reason, 'Dentist');
 await submit(f());
 ok(/^#r-RQ-27/.test(w.location.hash) && /Waiting/.test(txt()) && /Dentist/.test(txt()), 'leave sent');
@@ -76,7 +83,7 @@ await nav('new-expense');
 await set(f().elements.amount, '2500000'); ok(/limit/.test(txt()), 'expense limit');
 
 // approver view
-await click($('[data-pop=as]')); await click($('[data-as=E01]')); await nav('home');
+await nav('home'); await click($('#phone [data-pop=as]')); await click($('.pop [data-as=E01]'));
 ok(/Supervisor view/.test($('#top').textContent) && /Your team today/.test(txt()), 'boss view');
 await nav('inbox');
 ok($$('[data-dec]').length >= 10 && txt().includes('Bima Permata asks for leave'), 'approvals listed');
@@ -86,17 +93,25 @@ await click($('[data-dec="RQ-2651:rejected"]')); ok($('#dlg').open, 'reject asks
 await submit($('form[data-form=reject]')); ok($('#dlg').open, 'reason required');
 $('#dlg textarea').value = 'Book the economy promo fare'; await submit($('form[data-form=reject]'));
 ok(!$('#dlg').open && /rejected/.test($('#toast').textContent), 'rejected');
-await click($('[data-pop=as]')); await click($('[data-as=E02]'));
+await nav('account'); await click($('#phone [data-pop=as]')); await click($('.pop [data-as=E02]'));
 await nav('inbox'); ok(/Leave approved/.test(txt()) && $('.dotn'), 'employee sees decision + badge');
 
 // people: filters, tappable
 await nav('people');
 ok($$('.pcard').length === 56, 'directory 56');
-await click($('[data-dept="Finance"]')); ok($$('.pcard').length === 6, 'dept filter');
+ok(!$('[data-in=q]') && !$('.pop'), 'search and filter start closed');
+await click($('[data-pop=flt]')); ok($$('.pop [data-dept]').length === 9 && $$('.pop [data-office]').length === 4 && $$('.pop [data-st]').length === 6, 'team, office and status in the filter');
+await click($('.pop [data-dept="Finance"]')); ok($$('.pcard').length === 6 && $('.pop') && $('.pop [data-dept="Finance"]').getAttribute('aria-checked') === 'true', 'dept filter');
+await click($('[data-act=popx]')); ok(!$('.pop') && /Finance/.test($('.scrollx [data-dept]').textContent), 'filter in use shown as a chip');
+ok(w.getComputedStyle($('.scrollx')).overflowX === 'auto' && [...$('.scrollx').children].every(c => w.getComputedStyle(c).flexShrink === '0'), 'chips scroll sideways, never squashed');
+await click($('[data-act=srch]')); ok(d.activeElement === $('[data-in=q]'), 'search opens with the cursor in it');
 const q = $('[data-in=q]'); q.value = 'zzz'; q.dispatchEvent(new w.Event('input', { bubbles: true })); await new Promise(r => setTimeout(r, 260)); ok(/Nobody matches/.test(txt()), 'empty state');
 await click(btn('Clear filters')); ok($$('.pcard').length === 56, 'clear');
-await click($('[data-pop=st]')); await click($('[data-st="On leave"]')); ok($$('.pcard').length === 3, 'on leave 3: ' + $$('.pcard').length);
-await nav('where'); await click($('[data-wh^="CKR|"]')); ok(w.location.hash === '#people' && /Cikarang/.test($('[data-pop=office]').textContent), 'who-is-where drills');
+await click($('[data-pop=flt]')); await click($('.pop [data-st="On leave"]')); ok($$('.pcard').length === 3, 'on leave 3: ' + $$('.pcard').length);
+await nav('where'); ok($('.mapbd > .map') && $$('.rail button').length === 4 && $$('.cnts button').length === 5 && $$('.mpin').length === 3, 'map, site rail, count strip');
+ok($$('.cnts b').reduce((a, b) => a + +b.textContent, 0) === 56, 'counts add up');
+await click($('.mpin[data-site=CKR]')); ok(/Cikarang Distribution Centre/.test($('.mcap').textContent), 'pin selects a site');
+const cnt = +$('.cnts [data-wh^="CKR|"] b').textContent; await click($('.cnts [data-wh^="CKR|"]')); ok(w.location.hash === '#people' && /Cikarang/.test($('.scrollx [data-office]').textContent) && $$('.pcard').length === cnt, 'who-is-where drills');
 await nav('p-E02'); ok(/Rani Kusuma/.test(txt()) && $('a[href="#p-E01"]'), 'supervisor link');
 
 // attendance calendar day
@@ -119,9 +134,10 @@ await nav('project'); await set($('[data-ts="P3:1"]'), '3'); ok(/11 of 24 hours/
 ok($('[data-ts="P1:3"]').disabled, 'holiday locked');
 
 // dropdown closes on outside click; theme; reset
-await click($('[data-pop=as]')); ok($('.pop'), 'menu open'); await click($('#view')); ok(!$('.pop'), 'menu closes');
-await click($('[data-pop=as]')); await click($('[data-theme=light]')); ok(d.body.classList.contains('light'), 'light theme');
-await click($('[data-pop=as]')); await click($('[data-act=reset]')); await nav('requests'); ok(!$$('a').some(a => a.href.includes(newId)), 'reset');
+await nav('home'); await click($('[data-pop=as]')); ok($('.pop'), 'menu open'); await click($('#view')); ok(!$('.pop'), 'menu closes');
+await click($('[data-pop=as]')); await click($('.pop [data-act=about]')); ok($('#dlg').open && /fictional/.test($('#dlg').textContent), 'about'); await click($('[data-x]'));
+await click($('[data-pop=as]')); await click($('.pop [data-theme=light]')); ok(d.body.classList.contains('light'), 'light theme');
+await click($('[data-pop=as]')); await click($('.pop [data-act=reset]')); await nav('requests'); ok(!$$('a').some(a => a.href.includes(newId)), 'reset');
 
 ok(!errs.length, 'errors: ' + errs.join(' | '));
 console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
