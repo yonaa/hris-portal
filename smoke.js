@@ -133,6 +133,9 @@ await click($('#undo')); ok(/195/.test(txt()), 'undo rsvp');
 await nav('project'); await set($('[data-ts="P3:1"]'), '3'); ok(/11 of 24 hours/.test(txt()), 'timesheet total: ' + (txt().match(/\d+ of \d+ hours/) || [''])[0]);
 ok($('[data-ts="P1:3"]').disabled, 'holiday locked');
 
+// pressing Send right after typing: the field's change must not replace the button under the mouse
+await nav('home'); await nav('new-leave'); { const bt = $('form[data-form=req] [type=submit]'), i = $('[name=reason]'), ev = (el, n) => el.dispatchEvent(new w.MouseEvent(n, { bubbles: true })); i.focus(); i.value = 'Family'; ev(bt, 'mousedown'); i.dispatchEvent(new w.Event('change', { bubbles: true })); ok(bt.isConnected, 'Send keeps its first click'); ev(bt, 'mouseup'); await sleep(); ok(!bt.isConnected, 'form redraws after the click'); }
+
 // dropdown closes on outside click; theme; reset
 await nav('home'); await click($('[data-pop=as]')); ok($('.pop'), 'menu open'); await click($('#view')); ok(!$('.pop'), 'menu closes');
 await click($('[data-pop=as]')); await click($('.pop [data-act=about]')); ok($('#dlg').open && /fictional/.test($('#dlg').textContent), 'about'); await click($('[data-x]'));

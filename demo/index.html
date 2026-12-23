@@ -811,6 +811,12 @@ const render = () => { applyTheme(); const r = route(), a = document.activeEleme
 const safe = () => { try { render(); } catch (e) { console.error(e); $('#view').innerHTML = `<div class="note d"><span>Something went wrong: ${esc(e.message)}. <button class="link" data-act="reset">Reset demo data</button></span></div>`; } };
 const keepFocus = fn => { const a = document.activeElement, n = a?.name, d = a?.dataset?.ts, i = a?.dataset?.in, pos = a?.selectionStart; fn(); const el = n ? $(`[name="${n}"]`) : d ? $(`[data-ts="${d}"]`) : i ? $(`[data-in="${i}"]`) : null; if (el) { el.focus(); try { if (pos != null) el.setSelectionRange(pos, pos); } catch (e) { } } };
 
+// Leaving a field redraws the form. Hold that while the mouse is down, or the button being pressed is replaced and its click is lost.
+let press = false, held = null;
+const settle = fn => { if (press) held = fn; else fn(); };
+document.addEventListener('mousedown', () => { press = true; }, true);
+document.addEventListener('mouseup', () => setTimeout(() => { press = false; const f = held; held = null; f?.(); }, 0), true);
+
 const decide = (id, st, why = '') => { const r = R_(id); snap(); r.status = st; r.log.push([TODAY_S, `${st === 'approved' ? 'Approved' : 'Rejected'} by ${me().n}${why ? ': ' + why : ''}`]); save(); if ($('#dlg').open) $('#dlg').close(); safe(); toast(`${EM(r.by).first}’s ${KIND[r.kind].toLowerCase()} ${st}.`, true); };
 document.addEventListener('click', e => {
   const t = e.target, b = t.closest('button,a'), d = b?.dataset || {};
@@ -866,19 +872,19 @@ document.addEventListener('submit', e => { const f = e.target, k = f.dataset.for
 });
 document.addEventListener('click', e => { if (e.target.closest('[data-act="undoclock"]')) { S.clock = null; S.out = null; photo = null; save(); $('#dlg').close(); safe(); } });
 document.addEventListener('change', e => { const t = e.target, r = route();
-  if (t.dataset.ts) { const [p, i] = t.dataset.ts.split(':'); S.ts[p][i] = Math.max(0, Math.min(12, +t.value || 0)); save(); return keepFocus(safe); }
+  if (t.dataset.ts) { const [p, i] = t.dataset.ts.split(':'); S.ts[p][i] = Math.max(0, Math.min(12, +t.value || 0)); save(); return settle(() => keepFocus(safe)); }
   const fk = r === 'clock' ? 'clock' : r.startsWith('new-') ? r.slice(4) : null; if (!fk || !form[fk] || !t.name) return;
   form[fk][t.name] = t.type === 'file' ? (t.files[0]?.name || '') : t.value;
   if (t.name === 'pf') form.leave.part = t.value === 'PM' ? 'afternoon' : form.leave.part === 'afternoon' ? 'full' : form.leave.part;
   if (t.name === 'pt') form.leave.part = t.value === 'AM' ? 'morning' : form.leave.part === 'morning' ? 'full' : form.leave.part;
   if (fk === 'leave' && t.name === 'from' && form.leave.to < t.value) form.leave.to = t.value;
   if (fk === 'leave' && t.name === 'type' && !LT(t.value).half) form.leave.part = 'full';
-  keepFocus(safe); });
+  settle(() => keepFocus(safe)); });
 let qT;
 document.addEventListener('input', e => { const t = e.target;
   if (t.dataset.in === 'q') { clearTimeout(qT); qT = setTimeout(() => { flt.q = t.value; keepFocus(safe); }, 200); return; }
   const r = route(), fk = r === 'clock' ? 'clock' : r.startsWith('new-') ? r.slice(4) : null; if (fk && form[fk] && t.name && t.type !== 'file' && t.type !== 'date') form[fk][t.name] = t.value; });
-document.addEventListener('focusout', e => { const t = e.target; if (t.name && ['amount', 'hours', 'reason', 'note'].includes(t.name) && /^(new-|clock)/.test(route())) setTimeout(() => { if (!document.activeElement || document.activeElement === document.body || !$('#view').contains(document.activeElement)) safe(); }, 0); });
+document.addEventListener('focusout', e => { const t = e.target; if (t.name && ['amount', 'hours', 'reason', 'note'].includes(t.name) && /^(new-|clock)/.test(route())) setTimeout(() => { if (!document.activeElement || document.activeElement === document.body || !$('#view').contains(document.activeElement)) settle(safe); }, 0); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop) { pop = null; safe(); } });
 addEventListener('hashchange', () => { pop = null; cal = null; hist = false; tried = false; if ($('#dlg').open && !/^home$/.test(route())) $('#dlg').close(); safe(); const v = $('#view'); v.scrollTop = 0; v.focus({ preventScroll: true }); });
 try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (!S.theme) safe(); }); } catch (e) { }
