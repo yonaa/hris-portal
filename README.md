@@ -22,7 +22,7 @@ Clickable demo (POC) of a mobile-first HR self-service app (HRIS) for PT Kalandr
 
 56 employees in 8 departments across 3 fictional offices, 45 days of attendance, public holidays and collective leave, leave policy and balances, 10 requests, expense limits, medical plan, 6 payslips, projects, news, events and benefits. Seeded, so every load is the same.
 
-- Live demo (after Pages is on): https://yonaa.github.io/hris-portal/
+- Live demo: https://yonaa.github.io/hris-portal/
 
 claude.ai artifact: https://claude.ai/artifact/WY4spY8qZurfm1BmVnSqnY (slug ef2f7780-638f-433d-a328-7ccc82d62c49). Republish index.html there after every push.
 
